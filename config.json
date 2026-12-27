@@ -1,6 +1,5 @@
 {
-  "namaWarung": "Warung Live",
-  "port": 3000,
+    "port": 3000,
   "tikfinity": "ws://127.0.0.1:21213/",
   "lamaShiftDetik": 180,
   "jedaKejadianDetik": 45,

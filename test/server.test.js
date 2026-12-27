@@ -46,8 +46,8 @@ before(async () => {
 after(() => { game.kill(); colok?.destroy(); palsu.close(); rmSync(folder, { recursive: true, force: true }); });
 
 test('komentar dari TikFinity masuk antrean, dan yang diblokir hilang', async () => {
-  kirim('chat', { uniqueId: 'budi', nickname: 'Budi', comment: 'bakso satu' });
-  kirim('chat', { uniqueId: 'iseng', nickname: 'Iseng', comment: 'sate' });
+  kirim('chat', { uniqueId: 'budi', nickname: 'Budi', comment: 'curry satu' });
+  kirim('chat', { uniqueId: 'iseng', nickname: 'Iseng', comment: 'miso' });
   kirim('like', { uniqueId: 'budi', nickname: 'Budi', likeCount: 5 });
   const s = await tunggu(async () => { const s = await status(); return s.orang.length === 2 && s.jumlahKejadian === 3 && s; }, 'pesanan tidak masuk');
   assert.deepEqual(s.orang.map((o) => o.nama).sort(), ['Budi', 'Iseng']);

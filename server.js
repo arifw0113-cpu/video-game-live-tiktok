@@ -57,7 +57,7 @@ setInterval(() => {
   lalu = kini;
   if (ramai) palsu.tick(dt, warung.kejadian?.jenis);
   warung.tick(dt);
-  siar('potret', { ...warung.potret(), namaWarung: config.namaWarung || 'Warung Live', foto: config.tampilkanFotoProfil !== false });
+  siar('potret', { ...warung.potret(), foto: config.tampilkanFotoProfil !== false });
 }, 200);
 setInterval(simpan, 15000);
 
@@ -71,7 +71,7 @@ const PERINTAH = {
   bukaBlokir: () => { warung.diblokir.clear(); simpan(); },
 };
 
-const JENIS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const JENIS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 // Server ini hanya untuk laptop sendiri: situs lain tidak boleh ikut memerintah.
 const hostSah = (h) => /^(localhost|127\.0\.0\.1|([a-z0-9-]+\.)*localtest\.me)(:\d+)?$/i.test(h || '');
 
@@ -128,7 +128,7 @@ server.on('error', (e) => {
 });
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`
-  Warung Live sudah buka.
+  Saehyo Ramen Live sudah buka.
 
   Link untuk TikTok LIVE Studio : http://localtest.me:${PORT}
   Panel kontrol (buka di browser): http://localhost:${PORT}/panel

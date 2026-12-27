@@ -1,8 +1,8 @@
 {
-  "name": "warung-live",
+  "name": "saehyo-ramen-live",
   "version": "1.0.0",
   "private": true,
-  "description": "Game warung untuk TikTok LIVE yang dimainkan penonton lewat komentar dan like",
+  "description": "Game kedai Saehyo Ramen untuk TikTok LIVE yang dimainkan penonton lewat komentar dan like",
   "type": "module",
   "scripts": {
     "start": "node server.js",

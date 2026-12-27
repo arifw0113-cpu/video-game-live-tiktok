@@ -1,24 +1,19 @@
-// Aturan main Warung Live. Tidak menyentuh jaringan atau layar, jadi bisa
+// Aturan main Saehyo Ramen Live. Tidak menyentuh jaringan atau layar, jadi bisa
 // dipakai server (Node), halaman demo (browser), dan tes.
 
-export const MENU = {
-  bakso: { nama: 'Bakso', pola: /\bbas?kso\b|\bbaso\b/ },
-  mieayam: { nama: 'Mie ayam', pola: /\bmi(e)? ?ayam\b/ },
-  nasgor: { nama: 'Nasgor', pola: /\bnasi ?goreng\b|\bnasgor\b/ },
-  sate: { nama: 'Sate', pola: /\bsate\b/ },
-  esteh: { nama: 'Es teh', pola: /\bes ?teh?\b/ },
-};
+import { MENU, cariMenu } from './menu.js';
+export { MENU };
 
 export const KEJADIAN = {
   kucing: { judul: 'Oyen nyolong!', kata: 'hus', pola: /\bhus+h?\b/, beres: 'Oyen kabur' },
-  hujan: { judul: 'Hujan deras!', kata: 'payung', pola: /\bpayung\b/, beres: 'Warung aman dari hujan' },
+  hujan: { judul: 'Hujan deras!', kata: 'payung', pola: /\bpayung\b/, beres: 'Kedai aman dari hujan' },
   gas: { judul: 'Gas habis!', kata: 'gas', pola: /\bgas\b/, beres: 'Gas terpasang lagi' },
   lampu: { judul: 'Mati lampu!', kata: 'nyala', pola: /\bnyala\b/, beres: 'Lampu nyala lagi' },
 };
 
 // Karakter dari Studio karakter yang bisa dipilih penonton: "jadi oyen"
 export const PILIHAN = { raka: 'raka', sekar: 'sekar', oyen: 'oyen', 'pak ?joko': 'pakjoko', 'bu ?tini': 'butini', 'bu ?ratna': 'buratna', '(bang ?)?kakap': 'kakap', mutiara: 'mutiara', bimo: 'bimo' };
-// Yang dibagikan otomatis. Oyen dan Pak Joko punya peran sendiri, jadi hanya muncul kalau dipilih.
+// Yang dibagikan otomatis. Oyen punya peran sendiri dan Pak Joko hanya muncul kalau dipilih.
 const WARGA = ['raka', 'sekar', 'butini', 'buratna', 'kakap', 'mutiara', 'bimo', 'warga1', 'warga2', 'warga3', 'warga4', 'warga5', 'warga6', 'warga7', 'warga8', 'warga9'];
 const acakan = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
 
@@ -33,7 +28,7 @@ const LAMA_JEDA = 12;
 
 const batas = (n, min, maks) => Math.max(min, Math.min(maks, n));
 
-// "BAKSOOO satuu!!" -> "bakso satu"
+// "CURRYYY satuu!!" -> "cury satu"
 export function rapikan(teks) {
   return String(teks ?? '')
     .toLowerCase()
@@ -46,16 +41,12 @@ export function rapikan(teks) {
 
 export function bacaKomentar(teks) {
   const t = rapikan(teks);
-  const hasil = { menu: null, porsi: 1, pedas: false, joget: /\bjoget\b/.test(t), batal: /\bbatal\b/.test(t), jadi: null, teks: t };
+  const hasil = { menu: cariMenu(t), porsi: 1, pedas: false, joget: /\bjoget\b/.test(t), batal: /\bbatal\b/.test(t), jadi: null, teks: t };
   for (const [pola, id] of Object.entries(PILIHAN)) if (new RegExp(`\\bjadi ${pola}\\b`).test(t)) hasil.jadi = id;
-  let awal = Infinity;
-  for (const [id, m] of Object.entries(MENU)) {
-    const i = t.search(m.pola);
-    if (i >= 0 && i < awal) { awal = i; hasil.menu = id; }
-  }
   const angka = t.match(/\b(satu|dua|tiga|[123])\b/);
   if (angka) hasil.porsi = ANGKA[angka[1]];
   hasil.pedas = /\bped[ae]s\b|\bsambal\b|\bsambel\b/.test(t) && !/\b(ga|gak|tidak|jangan|tanpa|no) (ped[ae]s|samb[ae]l)\b/.test(t);
+  if (hasil.menu) hasil.pedas = !MENU[hasil.menu].minum && (hasil.pedas || !!MENU[hasil.menu].pedas);
   return hasil;
 }
 

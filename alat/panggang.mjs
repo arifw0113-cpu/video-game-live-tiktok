@@ -11,8 +11,9 @@ await new Promise((r) => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const WARGA = { lebar: 184, tinggi: 290, skala: 134, kaki: 20, kolom: 9 }, BESAR = { lebar: 300, tinggi: 330, skala: 236, kaki: 20, kolom: 6 };
 const kerja = [
-  ...Object.keys(KARAKTER).map((n) => [n, n, ['antre', 'jalan', 'joget', 'makan', 'pedas'], WARGA]),
-  ['koki', 'pakjoko', ['masak'], { ...BESAR, skala: 200, kaki: -80 }], ['maling', 'oyen', ['lari', 'nyolong'], { ...BESAR, skala: 205 }],
+  ...Object.keys(KARAKTER).filter((n) => n !== 'penjual').map((n) => [n, n, ['antre', 'jalan', 'joget', 'makan', 'pedas'], WARGA]),
+  ['maling', 'oyen', ['lari', 'nyolong'], { ...BESAR, skala: 205 }],
+  ['host', 'penjual', ['masak', 'sambut'], { ...BESAR, skala: 200, kaki: -80 }],
 ].filter(([n]) => process.argv.length < 3 || process.argv.includes(n));
 const berkasPeta = new URL('public/karakter/peta.js', akar);
 const peta = await import(berkasPeta).then((m) => ({ ...m.PETA }), () => ({}));

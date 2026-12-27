@@ -15,4 +15,6 @@ export const KARAKTER = {
   warga7: ubah('bimo', { name: 'Tara', skin: '#e0a27a', hat: { type: 'kupluk', color: '#9cc7dd' }, hair: { style: 'cepak', color: '#2b1c18' }, top: { type: 'hoodie', color: '#e5533d', accent: '#ffffff', pattern: 'polos' }, extra: { skateboard: 'tidak' } }),
   warga8: ubah('sekar', { name: 'Putri', skin: '#c98a5e', hair: { style: 'cepol', color: '#2b1c18' }, top: { type: 'gaun', color: '#f2b631', accent: '#ffffff', pattern: 'titik' }, bottom: { type: 'rok', color: '#f2b631' }, extra: { earrings: 'anting', color: '#e5533d' } }),
   warga9: ubah('raka', { name: 'Reno', skin: '#eebb95', hair: { style: 'mohawk', color: '#3a8f98' }, top: { type: 'jaket', color: '#222831', accent: '#e5533d', pattern: 'polos' }, bottom: { type: 'panjang', color: '#35507a' }, extra: { glasses: 'hitam', color: '#222831' } }),
+  // Penjual kedai: perempuan 21 tahun, berhijab, seragam merah kedai
+  penjual: ubah('sekar', { name: 'Penjual', skin: '#eebb95', body: { height: 1.04, head: 1, build: .94 }, face: { eye: 'besar', eyeSize: 1.02, lashes: .75, brow: .9, lipstick: .35, blush: .45, cheeks: .4 }, hat: { type: 'hijab', color: '#f3e6cf' }, top: { type: 'kebaya', color: '#d8271d', accent: '#f3e6cf', pattern: 'polos' }, bottom: { type: 'panjang', color: '#1d2f5c' }, shoes: { type: 'sneaker', color: '#f3efe6' } }),
 };

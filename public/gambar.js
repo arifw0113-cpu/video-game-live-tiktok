@@ -1,11 +1,14 @@
-// Potongan gambar: spanduk, makanan, orang, gerobak. Semua digambar dengan canvas.
+// Potongan gambar: papan, foto menu, orang. Warna dan huruf mengikuti menu.saehyoramen.workers.dev.
 import { PETA } from './karakter/peta.js';
+import { MENU, FOTO } from './menu.js';
 export const W = 1080, H = 1920;
 export const C = {
-  malam: '#16264a', tinta: '#1b2440', kain: '#fdfbf2', magenta: '#e4157c', hijau: '#009a4e',
-  biru: '#0a57c2', kuning: '#ffd21f', merah: '#e02a1f', kayu: '#8a4f2a', terpal: '#1f7fd1',
+  tinta: '#17130f', kain: '#fbf8ef', krem: '#efebdd', merah: '#d8271d', merah2: '#b51c13',
+  biru: '#1c36c4', hijau: '#17713c', kuning: '#ffc533', kayu: '#7a4a2b',
 };
-export const JUDUL = '"Titan One", "Arial Black", sans-serif';
+export const JUDUL = '"Bowlby One", "Arial Black", sans-serif';
+export const ANGKA = 'Anton, Impact, sans-serif';
+export const JEPANG = '"Zen Kaku Gothic New", sans-serif';
 export const ISI = 'Signika, "Segoe UI", sans-serif';
 
 export const kotak = (g, x, y, w, h, r = 0) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
@@ -27,46 +30,17 @@ export function potong(g, s, maks, ukuran) {
   return h.join('').trimEnd() + '…';
 }
 
-// ---------- makanan (kotak kira-kira 100x100, berpusat di 0,0) ----------
-function mangkok(g, kuah) {
-  g.beginPath(); g.moveTo(-46, -4); g.bezierCurveTo(-42, 40, -20, 44, 0, 44); g.bezierCurveTo(20, 44, 42, 40, 46, -4); g.closePath(); isi(g, '#fff');
-  // ayam jago khas mangkok bakso
-  g.fillStyle = C.merah; g.beginPath(); g.moveTo(-12, 28); g.quadraticCurveTo(-16, 12, -2, 14); g.quadraticCurveTo(4, 4, 10, 10); g.lineTo(15, 14); g.lineTo(9, 17); g.quadraticCurveTo(8, 30, -4, 30); g.fill();
-  g.fillStyle = C.tinta; g.beginPath(); g.moveTo(-10, 26); g.quadraticCurveTo(-26, 22, -20, 8); g.quadraticCurveTo(-14, 14, -8, 18); g.fill();
-  bulat(g, 0, -5, 46, 14); isi(g, kuah);
+// ---------- foto menu ----------
+const foto = new Map();
+export function muatFoto(sumber = (n) => `menu/${n}.webp`) {
+  return Promise.allSettled(FOTO.map((n) => new Promise((ya, tidak) => { const f = new Image(); f.onload = () => { foto.set(n, f); ya(); }; f.onerror = tidak; f.src = sumber(n); })));
 }
-const MAKANAN = {
-  bakso(g) {
-    mangkok(g, '#e9a95a');
-    for (const [x, y, r] of [[-20, -14, 14], [16, -15, 15], [-2, -8, 14]]) { bulat(g, x, y, r); isi(g, '#b57b5b', 4); bulat(g, x - 4, y - 5, 4, 3); g.fillStyle = '#e3b79b'; g.fill(); }
-    g.fillStyle = C.hijau; for (const [x, y] of [[-34, -6], [32, -4], [6, 3], [-14, 4]]) { bulat(g, x, y, 4, 2.5); g.fill(); }
-  },
-  mieayam(g) {
-    mangkok(g, '#f3c95b');
-    g.strokeStyle = '#ffe48a'; g.lineWidth = 5; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-36, -6 + i * 2); g.bezierCurveTo(-16, -30 + i * 7, 10, 10 - i * 4, 36, -12 + i * 4); g.stroke(); }
-    kotak(g, -14, -22, 16, 11, 3); isi(g, '#a0582c', 3); kotak(g, 2, -16, 15, 11, 3); isi(g, '#b8692f', 3); kotak(g, -4, -31, 14, 11, 3); isi(g, '#a0582c', 3);
-    g.beginPath(); g.moveTo(16, -14); g.quadraticCurveTo(40, -40, 40, -10); g.closePath(); isi(g, C.hijau, 4);
-  },
-  nasgor(g) {
-    bulat(g, 0, 22, 50, 18); isi(g, '#fff');
-    g.beginPath(); g.moveTo(-34, 20); g.quadraticCurveTo(-26, -26, 2, -26); g.quadraticCurveTo(28, -24, 34, 20); g.quadraticCurveTo(0, 32, -34, 20); isi(g, '#c8702b');
-    g.fillStyle = '#f0a65a'; for (const [x, y] of [[-20, 4], [-8, 14], [20, 10], [8, 18], [-16, 16], [25, 0]]) { bulat(g, x, y, 4, 2.5); g.fill(); }
-    bulat(g, 0, -16, 25, 13); isi(g, '#fff', 4); bulat(g, 1, -19, 10, 8); isi(g, '#ffb81f', 3);
-  },
-  sate(g) {
-    for (const p of [-0.5, 0, 0.5]) {
-      g.save(); g.rotate(p); g.strokeStyle = C.tinta; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 48); g.lineTo(0, -46); g.stroke(); g.strokeStyle = '#e8c48a'; g.lineWidth = 4; g.stroke();
-      for (const y of [-34, -14, 6]) { kotak(g, -12, y, 24, 17, 7); isi(g, '#8c4322', 4); bulat(g, -3, y + 6, 5, 3); g.fillStyle = '#c97a45'; g.fill(); }
-      g.restore();
-    }
-  },
-  esteh(g) {
-    g.beginPath(); g.moveTo(-28, -34); g.lineTo(28, -34); g.lineTo(21, 44); g.lineTo(-21, 44); g.closePath(); isi(g, '#c9672a');
-    g.fillStyle = 'rgba(255,255,255,.55)'; for (const [x, y, p] of [[-13, -16, 0.2], [6, -10, -0.3], [-5, 6, 0.5]]) { g.save(); g.translate(x, y); g.rotate(p); g.fillRect(-8, -8, 16, 16); g.restore(); }
-    g.strokeStyle = C.tinta; g.lineWidth = 11; g.beginPath(); g.moveTo(6, -10); g.lineTo(18, -52); g.stroke(); g.strokeStyle = C.magenta; g.lineWidth = 5; g.stroke();
-  },
-};
-export function makanan(g, jenis, x, y, s = 1) { g.save(); g.translate(x, y); g.scale(s, s); MAKANAN[jenis]?.(g); g.restore(); }
+// Foto dipaskan ke kotak sisi x sisi, berpusat di (x, y)
+export function makanan(g, id, x, y, sisi) {
+  const f = foto.get(MENU[id]?.foto || id); if (!f) return;
+  const s = sisi / Math.max(f.width, f.height);
+  g.drawImage(f, x - (f.width * s) / 2, y - (f.height * s) / 2, f.width * s, f.height * s);
+}
 
 export function cabai(g, x, y, s = 1) {
   g.save(); g.translate(x, y); g.scale(s, s); g.rotate(0.5);
@@ -98,29 +72,20 @@ export const lama = (nama, gerak) => PETA[nama]?.gerak[gerak]?.detik || 1;
 export const tinggiBadan = (nama) => Math.min(262, PETA[nama]?.gerak.tinggi || 210);
 export const acakan = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; };
 
-// Kain spanduk warung tenda, sedikit bergelombang
-export function kain(g, x, y, w, h, t, tepi) {
-  const jalur = () => {
-    g.beginPath(); g.moveTo(x, y);
-    g.quadraticCurveTo(x + w / 2, y + 14, x + w, y);
-    g.lineTo(x + w - 5, y + h + Math.sin(t) * 3);
-    for (let i = 1; i <= 6; i++) { const cx = x + w - ((i - 0.5) * w) / 6, nx = x + w - (i * w) / 6 + (i === 6 ? 5 : 0); g.quadraticCurveTo(cx, y + h + (i % 2 ? 12 : -8) + Math.sin(t + i) * 4, nx, y + h + Math.sin(t + i) * 3); }
-    g.closePath();
-  };
-  g.save(); g.shadowColor = 'rgba(8,14,34,.45)'; g.shadowBlur = 24; g.shadowOffsetY = 12; jalur(); g.fillStyle = C.kain; g.fill(); g.restore();
-  g.save(); jalur(); g.clip();
-  const gr = g.createLinearGradient(x, 0, x + w, 0); tepi.forEach((c, i) => gr.addColorStop(i / (tepi.length - 1), c));
-  g.strokeStyle = gr; g.lineWidth = 34; jalur(); g.stroke();
-  g.strokeStyle = 'rgba(27,36,64,.06)'; g.lineWidth = 22; for (const p of [0.18, 0.42, 0.66, 0.88]) { g.beginPath(); g.moveTo(x + w * p, y); g.quadraticCurveTo(x + w * p + 14, y + h / 2, x + w * p - 6, y + h + 12); g.stroke(); }
-  g.restore();
+// Papan menu kertas dengan bingkai, warna tepi menandai suasana
+export function papanKertas(g, x, y, w, h, tepi) {
+  g.save(); g.shadowColor = 'rgba(23,19,15,.4)'; g.shadowBlur = 22; g.shadowOffsetY = 12; kotak(g, x, y, w, h, 6); g.fillStyle = tepi; g.fill(); g.restore();
+  kotak(g, x + 12, y + 12, w - 24, h - 24, 2); g.fillStyle = C.kain; g.fill();
 }
 
-// Huruf cat semprot khas spanduk pecel lele: dua warna, garis tepi tebal
-export function hurufSpanduk(g, s, x, y, ukuran, atas, bawah, maks) {
-  g.font = `${ukuran}px ${JUDUL}`; const l = g.measureText(s).width; if (maks && l > maks) { ukuran *= maks / l; g.font = `${ukuran}px ${JUDUL}`; }
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
-  g.strokeStyle = C.kuning; g.lineWidth = ukuran * 0.3; g.strokeText(s, x, y);
-  g.strokeStyle = C.tinta; g.lineWidth = ukuran * 0.16; g.strokeText(s, x, y);
-  const gr = g.createLinearGradient(0, y - ukuran * 0.75, 0, y); gr.addColorStop(0.25, atas); gr.addColorStop(0.95, bawah);
-  g.fillStyle = gr; g.fillText(s, x, y);
+// Judul tebal satu warna, seperti di halaman menu
+export function judul(g, s, x, y, ukuran, warna, maks) { tulis(g, s, x, y, { ukuran, font: JUDUL, warna, maks }); }
+
+// Tanzaku: lembaran menu gantung, nama Jepang menurun dan harga di bawah
+export function tanzaku(g, m, x, y, miring, warna, tulisan) {
+  const h = [...m.jp], u = 23, t = h.length * (u + 1) + 66;
+  g.save(); g.translate(x, y); g.rotate(miring); g.fillStyle = 'rgba(23,19,15,.18)'; g.fillRect(-25, 5, 58, t); g.fillStyle = warna; g.fillRect(-29, 0, 58, t);
+  bulat(g, 0, 9, 3); g.fillStyle = 'rgba(23,19,15,.5)'; g.fill();
+  h.forEach((c, i) => { const cy = 38 + i * (u + 1); if (c === 'ー') { g.save(); g.translate(0, cy - 8); g.rotate(1.57); tulis(g, c, 0, 8, { ukuran: u, font: JEPANG, warna: tulisan }); g.restore(); } else tulis(g, c, 0, cy, { ukuran: u, font: JEPANG, warna: tulisan }); });
+  tulis(g, `${m.harga}K`, 0, t - 12, { ukuran: 31, font: ANGKA, warna: tulisan }); g.restore();
 }

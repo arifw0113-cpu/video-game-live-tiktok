@@ -2,7 +2,7 @@
 import { KEJADIAN } from './engine.js';
 
 const NAMA = ['Budi Santoso', 'sitiaisyah', 'Rizky', 'dewi.lestari', 'Agus', 'Putri', 'bang_jago', 'Nurul', 'Fajar', 'Intan', 'Yoga', 'mamah muda', 'Reza', 'Lina', 'Dimas', 'Ayu', 'Joko', 'Tiara', 'Hendra', 'Wulan', 'Eko', 'Rara', 'Bayu', 'Mega'];
-const PESAN = ['bakso satu', 'bakso dua pedas', 'mie ayam', 'mie ayam pedes', 'sate dua', 'nasgor pedas', 'nasi goreng satu', 'es teh', 'es teh 2', 'BAKSOOO', 'joget', 'jadi oyen', 'bakso jadi mutiara'];
+const PESAN = ['curry satu', 'curry ramen dua pedas', 'miso ramen', 'tori pedes', 'genin dua', 'soba pedas', 'dimsum ayam udang', 'gyoza 2', 'mercon', 'money bag', 'ocha', 'lemon tea', 'matcha', 'red velvet', 'soda melon', 'CURRYYY', 'joget', 'jadi oyen', 'miso jadi mutiara'];
 const HADIAH = [['Mawar', 1], ['Donat', 30], ['Topi', 99], ['Galaksi', 1000]];
 
 export function buatPenontonPalsu(kirim, acak = Math.random) {

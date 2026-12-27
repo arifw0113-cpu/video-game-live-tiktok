@@ -20,7 +20,7 @@ export function buatSuara() {
     o.connect(g).connect(keras); o.start(t); o.stop(t + lama + 0.02);
   };
   const BUNYI = {
-    // tok-tok kentongan tukang bakso
+    // tok-tok kentongan
     pesan: () => { nada(820, 0, 0.07, 0.5, 'triangle', 620); nada(820, 0.13, 0.07, 0.5, 'triangle', 620); },
     // ting-ting sendok ke mangkok
     saji: () => { nada(2350, 0, 0.35, 0.16); nada(3520, 0, 0.2, 0.07); nada(2350, 0.12, 0.4, 0.14); },

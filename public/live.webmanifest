@@ -1,0 +1,1 @@
+{ "name": "Saehyo Ramen Live", "short_name": "Saehyo Live", "lang": "id", "start_url": "live.html", "display": "fullscreen", "orientation": "portrait", "background_color": "#efebdd", "theme_color": "#d8271d", "icons": [{ "src": "menu/ikon.png", "sizes": "512x512", "type": "image/png" }] }

@@ -1,5 +1,5 @@
 @echo off
-title Warung Live
+title Saehyo Ramen Live
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
