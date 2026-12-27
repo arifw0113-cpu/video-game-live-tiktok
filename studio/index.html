@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Studio karakter</title>
+<meta name="claude:search" content="Studio untuk merancang karakter 3D dari kode: atur tubuh, wajah, rambut, baju dan aksesori, coba gerak dan ekspresi, susun adegan, lalu simpan sebagai JSON, foto atau video.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="bar">
+  <label class="name"><span class="sr">Nama karakter</span><input id="nama" maxlength="40" autocomplete="off" spellcheck="false" value="Raka"></label>
+  <div class="acts">
+    <button id="undo" class="ic" aria-label="Urungkan" title="Urungkan"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4.5 12H15a5 5 0 0 1 0 10h-2" transform="translate(0 -3)"/></svg></button>
+    <button id="redo" class="ic" aria-label="Ulangi" title="Ulangi"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M19.5 12H9a5 5 0 0 0 0 10h2" transform="translate(0 -3)"/></svg></button>
+    <button id="acak">Acak</button>
+    <button id="simpan" class="main">Simpan</button>
+  </div>
+  <claude-header></claude-header>
+</header>
+<main>
+  <section class="stage" aria-label="Panggung 3D">
+    <canvas id="c" tabindex="0" role="img" aria-label="Karakter 3D. Seret untuk memutar, atau pakai tombol panah."></canvas>
+    <p id="pesan" class="load">Menyiapkan karakter…</p>
+    <div class="seg" role="group" aria-label="Jarak kamera" id="kamera"></div>
+    <button id="jeda" class="ic play" aria-label="Jeda gerak" title="Jeda gerak"></button>
+    <p id="status" class="toast" role="status"></p>
+  </section>
+  <section class="panel" aria-label="Pengaturan">
+    <div class="tabs" role="tablist" aria-label="Bagian" id="tabs"></div>
+    <div class="body" id="isi" role="tabpanel" tabindex="-1"></div>
+  </section>
+</main>
+<script type="module" src="studio.js"></script>
+</body>
+</html>

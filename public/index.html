@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<title>Warung Live</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="gaya.css">
+<canvas id="layar" width="1080" height="1920" role="img" aria-label="Game Warung Live"></canvas>
+<p id="putus" hidden>Server game berhenti. Jalankan lagi mulai.bat.</p>
+<script type="module">
+import { mulaiLayar } from './layar.js';
+const layar = await mulaiLayar(document.getElementById('layar'));
+const putus = document.getElementById('putus');
+const arus = new EventSource('arus');
+arus.addEventListener('potret', (e) => { putus.hidden = true; layar.potret(JSON.parse(e.data)); });
+arus.addEventListener('kabar', (e) => layar.kabar(JSON.parse(e.data)));
+arus.onerror = () => { putus.hidden = false; };
+</script>
+</html>

@@ -1,0 +1,29 @@
+{
+  "title": "Halo dari kode",
+  "size": [1080, 1920], "fps": 30, "duration": 14,
+  "set": { "name": "taman" },
+  "sound": { "music": "ceria", "volume": 0.8 },
+  "actors": [
+    { "id": "raka", "character": "raka", "at": [-2.6, 0.1], "face": 90, "pitch": 250, "do": [
+      { "t": 0, "mood": "senang" }, { "t": 0, "look": "depan" },
+      { "t": 0.1, "to": [-0.42, 0.1], "dur": 2.3 }, { "t": 2.1, "face": 8 }, { "t": 2.1, "look": "kamera" },
+      { "t": 2.6, "move": "lambai", "dur": 1.9 }, { "t": 2.8, "say": "Halo! Aku Raka." },
+      { "t": 4.7, "move": "bicara", "dur": 1.9, "side": "L" }, { "t": 4.8, "say": "Badanku dibuat dari kode, lho!" },
+      { "t": 7.1, "look": "oyen" }, { "t": 7.1, "mood": "kaget" }, { "t": 7.1, "move": "kaget", "dur": 1.2 },
+      { "t": 8.5, "mood": "girang" }, { "t": 8.6, "look": "kamera" }, { "t": 8.9, "move": "joget", "dur": 3.4 },
+      { "t": 12.5, "move": "jempol", "dur": 1.6 }, { "t": 12.5, "mood": "kedip" } ] },
+    { "id": "oyen", "character": "oyen", "at": [2.7, 0.35], "face": -90, "pitch": 430, "do": [
+      { "t": 0, "mood": "girang" }, { "t": 0, "look": "depan" },
+      { "t": 5.9, "move": "lari", "to": [0.55, 0.35], "dur": 1.35 }, { "t": 7.2, "face": -8 }, { "t": 7.2, "look": "raka" },
+      { "t": 7.35, "move": "lompat" }, { "t": 7.5, "say": "Aku juga!" }, { "t": 8.6, "look": "kamera" },
+      { "t": 8.9, "move": "joget", "dur": 3.4 }, { "t": 12.5, "move": "sorak", "dur": 1.6 } ] }
+  ],
+  "camera": [
+    { "t": 0, "shot": "penuh", "on": "raka", "angle": 12, "height": 5 },
+    { "t": 2.7, "shot": "sedang", "on": "raka", "angle": -6, "height": 3, "zoom": 0.8, "push": 0.08 },
+    { "t": 4.7, "shot": "dekat", "on": "raka", "angle": 14, "height": 2, "push": 0.06 },
+    { "t": 6.5, "shot": "penuh", "on": "semua", "height": 5, "follow": true },
+    { "t": 8.8, "shot": "penuh", "on": "semua", "height": 3, "orbit": 26 },
+    { "t": 12.4, "shot": "penuh", "on": "semua", "height": 4, "push": 0.12, "blend": 0.4 }
+  ]
+}

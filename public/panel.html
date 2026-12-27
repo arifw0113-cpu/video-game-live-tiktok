@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<title>Panel Warung Live</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="gaya.css">
+<style>
+html, body { overflow: auto; background: #fdfbf2; color: #1b2440; font: 700 17px/1.45 Signika, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 20px 60px; }
+h1 { font: 400 38px "Titan One", sans-serif; color: #e4157c; margin: 0 0 16px; }
+h2 { font-size: 21px; margin: 32px 0 10px; }
+p { margin: 8px 0; max-width: 62ch; }
+#tik { padding: 14px 16px; border-left: 10px solid #e02a1f; background: #fff; }
+#tik.ya { border-color: #009a4e; }
+button, input { font: inherit; padding: 10px 14px; border: 3px solid #1b2440; border-radius: 8px; background: #fff; color: inherit; }
+button { cursor: pointer; } button:hover { background: #ffd21f; } button[aria-pressed=true] { background: #009a4e; color: #fff; }
+button:focus-visible, input:focus-visible { outline: 4px solid #0a57c2; outline-offset: 2px; }
+.baris { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#link { flex: 1 1 260px; } #orang button { padding: 4px 10px; }
+#orang { list-style: none; padding: 0; display: grid; gap: 6px; } #orang li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+</style>
+<main>
+<h1>Panel Warung Live</h1>
+<div id="tik" role="status">Memeriksa server...</div>
+
+<h2>Link untuk TikTok LIVE Studio</h2>
+<div class="baris"><input id="link" readonly aria-label="Link game"><button id="salin">Salin link</button><a href="/" target="_blank">Buka game</a></div>
+
+<h2>Latihan sebelum live</h2>
+<p>Matikan penonton simulasi sebelum mulai live sungguhan. Setelah latihan, pilih Mulai dari awal.</p>
+<div class="baris"><button id="ramai" aria-pressed="false">Penonton simulasi</button></div>
+<form class="baris" id="uji" style="margin-top:10px"><input name="nama" value="Budi" aria-label="Nama penonton" size="10"><input name="teks" value="bakso satu" aria-label="Isi komentar"><button>Kirim komentar</button></form>
+<div class="baris" style="margin-top:10px"><button data-uji="like">Like x15</button><button data-uji="follow">Follow</button><button data-uji="gift">Gift kecil</button><button data-uji="gift-besar">Gift besar</button><button data-uji="share">Share</button></div>
+
+<h2>Saat live</h2>
+<div class="baris"><button id="jeda" aria-pressed="false">Jeda game</button><button data-kejadian="kucing">Panggil kucing</button><button data-kejadian="hujan">Turunkan hujan</button><button data-kejadian="gas">Habiskan gas</button><button data-kejadian="lampu">Matikan lampu</button><button id="reset">Mulai dari awal</button></div>
+
+<h2>Penonton di layar</h2>
+<p id="kosong">Belum ada penonton yang pesan.</p>
+<ul id="orang"></ul>
+<button id="bukaBlokir" hidden>Izinkan lagi semua yang dikeluarkan</button>
+</main>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const kirim = (perintah, data = {}) => fetch('/perintah', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ perintah, ...data }) }).then(segar);
+const siapa = () => { const nama = $('#uji').nama.value.trim() || 'Budi'; return { id: 'uji:' + nama, nama }; };
+$('#link').value = `http://localtest.me:${location.port || 80}`;
+$('#salin').onclick = async (e) => { $('#link').select(); try { await navigator.clipboard.writeText($('#link').value); } catch { document.execCommand('copy'); } e.target.textContent = 'Link tersalin'; setTimeout(() => { e.target.textContent = 'Salin link'; }, 1800); };
+$('#uji').onsubmit = (e) => { e.preventDefault(); kirim('uji', { kejadian: { ...siapa(), jenis: 'komentar', teks: e.target.teks.value } }); };
+const UJI = { like: { jenis: 'like', jumlah: 15 }, follow: { jenis: 'follow' }, share: { jenis: 'share' }, gift: { jenis: 'gift', hadiah: 'Mawar', jumlah: 5, koin: 5 }, 'gift-besar': { jenis: 'gift', hadiah: 'Galaksi', jumlah: 1, koin: 1000 } };
+document.querySelectorAll('[data-uji]').forEach((b) => { b.onclick = () => kirim('uji', { kejadian: { ...siapa(), ...UJI[b.dataset.uji] } }); });
+document.querySelectorAll('[data-kejadian]').forEach((b) => { b.onclick = () => kirim('kejadian', { nama: b.dataset.kejadian }); });
+for (const id of ['ramai', 'jeda']) $('#' + id).onclick = (e) => kirim(id, { nyala: e.target.getAttribute('aria-pressed') !== 'true' });
+$('#reset').onclick = (e) => { const b = e.target; if (b.dataset.yakin) { delete b.dataset.yakin; b.textContent = 'Mulai dari awal'; kirim('reset'); } else { b.dataset.yakin = 1; b.textContent = 'Klik lagi untuk menghapus skor'; setTimeout(() => { delete b.dataset.yakin; b.textContent = 'Mulai dari awal'; }, 4000); } };
+$('#bukaBlokir').onclick = () => kirim('bukaBlokir');
+let daftar = '';
+async function segar() {
+  const t = $('#tik');
+  try {
+    const s = await (await fetch('/status')).json();
+    t.classList.toggle('ya', s.tikfinity);
+    t.textContent = s.tikfinity
+      ? `TikFinity tersambung. ${s.detikLalu === null ? 'Belum ada kejadian dari live. Pastikan live sudah jalan dan username sudah Connect di TikFinity.' : `Kejadian terakhir ${s.detikLalu} detik lalu, ${s.aktif} penonton aktif, ${s.antre} antre.`}`
+      : 'TikFinity belum tersambung. Buka aplikasi desktop TikFinity di laptop ini. Game akan menyambung sendiri.';
+    for (const id of ['ramai', 'jeda']) $('#' + id).setAttribute('aria-pressed', s[id]);
+    $('#bukaBlokir').hidden = !s.diblokir;
+    $('#kosong').hidden = s.orang.length > 0;
+    const baru = JSON.stringify(s.orang);
+    if (baru !== daftar) { daftar = baru; $('#orang').replaceChildren(...s.orang.map((o) => { const li = document.createElement('li'), b = document.createElement('button'); li.append(o.nama); b.textContent = 'Keluarkan'; b.onclick = () => kirim('blokir', { id: o.id }); li.append(b); return li; })); }
+  } catch { t.classList.remove('ya'); t.textContent = 'Server game berhenti. Jalankan lagi mulai.bat.'; }
+}
+segar(); setInterval(segar, 1500);
+</script>
+</html>
