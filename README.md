@@ -21,7 +21,7 @@ Gift dan follow sengaja tidak memberi keuntungan main. Jangan janjikan hadiah un
 
 ## Live dari HP
 
-Halaman game: https://arifw0113-cpu.github.io/video-game-live-tiktok/
+Halaman game: https://game.saehyoramen.workers.dev
 
 Sekali saja: daftar gratis di [eulerstream.com](https://www.eulerstream.com), buat API key, lalu tempel di halaman game. Kunci hanya disimpan di HP itu.
 
@@ -77,3 +77,4 @@ Seperempat bawah layar sengaja hanya gambar jalan, karena bagian itu tertutup ko
 - `npm test` menjalankan tes.
 - Menambah karakter: simpan JSON dari Studio ke `studio/characters/`, daftarkan di `alat/daftar-karakter.js`, lalu `node alat/panggang.mjs nama` (butuh Playwright). Karakter 3D dijadikan lembar gambar supaya laptop tetap ringan saat live.
 - Huruf: Bowlby One, Anton, Zen Kaku Gothic New dan Signika, lisensi SIL Open Font License.
+- https://game.saehyoramen.workers.dev dilayani Worker Cloudflare "game", yang meneruskan isi folder `public/` dari satu commit repo ini. Setelah mengubah game, ganti `VERSI` di Worker itu dengan commit terbaru.
