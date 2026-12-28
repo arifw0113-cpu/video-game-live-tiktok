@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Saehyo Ramen Live</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#d8271d">
+<link rel="manifest" href="live.webmanifest">
+<link rel="apple-touch-icon" href="menu/ikon.png">
+<link rel="icon" href="menu/ikon.png">
+<link rel="stylesheet" href="gaya.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #b51c13; font: 700 16px/1.4 Signika, sans-serif; color: #17130f; }
+canvas { margin: 0 auto auto; top: env(safe-area-inset-top); }
+button, input { font: inherit; color: inherit; border-radius: 8px; border: 2px solid #17130f; background: #fbf8ef; padding: 11px 12px; }
+button { cursor: pointer; } button:disabled { opacity: .5; }
+:focus-visible { outline: 3px solid #1c36c4; outline-offset: 2px; }
+[hidden] { display: none !important; }
+#bar { position: fixed; inset: auto 0 0; display: flex; gap: 6px; align-items: center; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+#bar button { padding: 9px 11px; border: 0; }
+#status { flex: 1; min-width: 0; color: #fff; font-size: 14px; line-height: 1.2; display: flex; gap: 7px; align-items: center; }
+#status::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: #ffc533; }
+#status.ya::before { background: #5fe08c; }
+#awal, #lembar { position: fixed; inset: 0; overflow: auto; background: #efebdd; padding: calc(20px + env(safe-area-inset-top)) 18px 40px; }
+#lembar { inset: auto 0 0; max-height: 70vh; padding-top: 16px; border-top: 4px solid #d8271d; }
+#awal > *, #lembar > * { max-width: 460px; margin-inline: auto; }
+#awal img { display: block; width: 120px; }
+h1, h2 { font: 400 30px/1.1 "Bowlby One", sans-serif; color: #d8271d; margin: 10px auto; }
+h2 { font-size: 20px; margin-top: 26px; }
+label { display: block; margin: 14px 0 5px; }
+form input { width: 100%; }
+p { margin: 8px auto; font-weight: 700; } ol { padding-left: 22px; } li { margin: 7px 0; }
+a { color: #1c36c4; }
+.utama { width: 100%; background: #d8271d; color: #fff; border-color: #d8271d; font-size: 19px; margin-top: 18px; }
+.dua { width: 100%; margin-top: 10px; }
+.kisi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+#orang { list-style: none; padding: 0; } #orang li { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+#orang span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="layar" role="img" aria-label="Game Saehyo Ramen Live"></canvas>
+<div id="bar" hidden>
+  <div id="status" role="status"></div>
+  <button id="jeda">Jeda</button><button id="buka">Atur</button>
+</div>
+
+<div id="awal">
+  <img src="menu/logo.webp" alt="Saehyo Ramen">
+  <h1>Game live dari HP</h1>
+  <form id="masuk">
+    <label for="akun">Username TikTok</label>
+    <input id="akun" value="saehyoramen" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+    <label for="kunci">Kunci API Euler Stream</label>
+    <input id="kunci" type="password" autocomplete="off" required>
+    <p>Kunci ini disimpan di HP ini saja dan hanya dikirim ke Euler Stream untuk membaca komentar live-mu.</p>
+    <button class="utama" id="mulai" disabled>Menyiapkan kedai...</button>
+  </form>
+  <button class="dua" id="latihan" disabled>Latihan dulu dengan penonton simulasi</button>
+  <h2>Cara mendapat kunci, sekali saja</h2>
+  <ol>
+    <li>Daftar gratis di <a href="https://www.eulerstream.com" target="_blank" rel="noopener">eulerstream.com</a>.</li>
+    <li>Buat API key di dashboard, lalu salin.</li>
+    <li>Tempel di kolom di atas.</li>
+  </ol>
+  <h2>Urutan saat mau live</h2>
+  <ol>
+    <li>Nyalakan mode Jangan Ganggu, supaya notifikasi tidak ikut tersiar.</li>
+    <li>Isi halaman ini dulu, sebelum layar disiarkan.</li>
+    <li>Buka TikTok, tekan +, LIVE, pilih Mobile gaming, lalu mulai siaran layar.</li>
+    <li>Kembali ke halaman ini dan tekan Buka kedai.</li>
+  </ol>
+</div>
+
+<div id="lembar" hidden>
+  <button id="tutup">Tutup</button>
+  <h2>Mulai kejadian</h2>
+  <div class="kisi"><button data-k="kucing">Oyen nyolong</button><button data-k="hujan">Hujan</button><button data-k="gas">Gas habis</button><button data-k="lampu">Mati lampu</button></div>
+  <h2>Penonton di kedai</h2>
+  <ul id="orang"></ul>
+  <button class="dua" id="bukaBlokir">Buka semua blokir</button>
+  <button class="dua" id="ulang">Mulai lagi dari shift 1</button>
+  <button class="dua" id="keluar">Ganti akun atau kunci</button>
+</div>
+
+<script type="module">
+import { mulaiLayar } from './layar.js';
+import { Warung } from './engine.js';
+import { buatPenontonPalsu } from './penonton-palsu.js';
+import { sambungkan } from './tiktok.js';
+const $ = (id) => document.getElementById(id);
+const gudang = { baca(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, tulis(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* mode privat */ } } };
+const setelan = gudang.baca('saehyo-setelan');
+if (setelan) { $('akun').value = setelan.akun; $('kunci').value = setelan.kunci; }
+
+const layar = await mulaiLayar($('layar'), { skala: 2 / 3, fps: 30 });
+const warung = new Warung({}, { saatKabar: layar.kabar });
+const lama = gudang.baca('saehyo-kedai');
+if (lama) { if (Date.now() - lama.kapan < 6 * 3600e3) warung.pulihkan(lama); else warung.diblokir = new Set(lama.diblokir || []); }
+$('mulai').textContent = 'Buka kedai'; $('mulai').disabled = $('latihan').disabled = false;
+
+let putus = null, palsu = null, main = false, kunciLayar = null;
+const simpan = () => { if (main && !palsu) gudang.tulis('saehyo-kedai', { kapan: Date.now(), ...warung.simpan() }); };
+const status = ({ tersambung, pesan }) => { $('status').textContent = pesan; $('status').classList.toggle('ya', !!tersambung); };
+const kirim = () => layar.potret({ ...warung.potret(), foto: true });
+const jagaLayar = async () => { try { kunciLayar = await navigator.wakeLock?.request('screen'); } catch { /* tidak didukung */ } };
+
+function buka(latihan) {
+  main = true; $('awal').hidden = true; $('bar').hidden = false;
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  jagaLayar();
+  if (latihan) { palsu = buatPenontonPalsu((e) => warung.terima(e)); status({ tersambung: true, pesan: 'Latihan, penonton simulasi' }); return; }
+  const akun = $('akun').value.trim().replace(/^@/, ''), kunci = $('kunci').value.trim();
+  gudang.tulis('saehyo-setelan', { akun, kunci });
+  putus = sambungkan({ akun, kunci }, (e) => warung.terima(e), status);
+}
+$('masuk').onsubmit = (e) => { e.preventDefault(); buka(false); };
+$('latihan').onclick = () => buka(true);
+$('jeda').onclick = () => { warung.jeda = !warung.jeda; $('jeda').textContent = warung.jeda ? 'Lanjut' : 'Jeda'; kirim(); };
+$('buka').onclick = () => { daftar(); $('lembar').hidden = false; $('tutup').focus(); };
+$('tutup').onclick = () => { $('lembar').hidden = true; };
+for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { warung.mulaiKejadian(b.dataset.k); $('lembar').hidden = true; };
+$('bukaBlokir').onclick = () => { warung.diblokir.clear(); simpan(); };
+$('ulang').onclick = () => { warung.reset(); $('jeda').textContent = 'Jeda'; simpan(); $('lembar').hidden = true; };
+$('keluar').onclick = () => { simpan(); putus?.(); putus = palsu = null; main = false; warung.reset(); const s = gudang.baca('saehyo-kedai'); if (s) warung.pulihkan(s); kunciLayar?.release().catch(() => {}); $('lembar').hidden = $('bar').hidden = true; $('awal').hidden = false; };
+function daftar() {
+  const o = [...new Map([...warung.antrean, ...warung.makan].filter((x) => !x.tetangga).map((x) => [x.id, x])).values()].slice(0, 30);
+  $('orang').replaceChildren(...(o.length ? o : [null]).map((x) => {
+    const li = document.createElement('li'), s = document.createElement('span');
+    s.textContent = x ? x.nama : 'Belum ada yang antre.'; li.append(s);
+    if (x) { const b = document.createElement('button'); b.textContent = 'Blokir'; b.onclick = () => { warung.blokir(x.id); simpan(); daftar(); }; li.append(b); }
+    return li;
+  }));
+}
+let lalu = performance.now(), simpanLagi = 0;
+setInterval(() => {
+  const kini = performance.now(), dt = Math.min(1, (kini - lalu) / 1000); lalu = kini;
+  if (!main) return;
+  palsu?.tick(dt, warung.kejadian?.jenis); warung.tick(dt); kirim();
+  if ((simpanLagi += dt) > 5) { simpanLagi = 0; simpan(); }
+}, 200);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && main) jagaLayar(); else simpan(); });
+</script>
+</body>
+</html>

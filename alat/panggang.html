@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>Panggang karakter</title><body>
+<script type="module">
+// Merender karakter 3D dari studio/ menjadi lembar gambar (sprite) supaya game tetap ringan saat live.
+import { THREE } from '../studio/engine/util.js';
+import { Character } from '../studio/engine/character.js';
+import { Stage } from '../studio/engine/stage.js';
+import { REST, hand, fingers } from '../studio/engine/pose.js';
+import { MOTIONS, MOODS, stride } from '../studio/engine/motions.js';
+import { apply } from '../studio/engine/player.js';
+
+const TAU = Math.PI * 2, SS = 2;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setClearColor(0, 0);
+const stage = new Stage(r); stage.scene.background = null; stage.key.shadow.mapSize.set(1024, 1024); stage.fill.intensity = 1.0; stage.rim.intensity = 2;
+const cam = new THREE.PerspectiveCamera(12, 1, 0.1, 100);
+
+const diam = (P, k) => { P.hipX = Math.sin(k * TAU) * .014; P.spz = -Math.sin(k * TAU) * .03; P.hz = Math.sin(k * TAU + .8) * .05; P.br = Math.sin(k * TAU); };
+export const GERAK = {
+  antre: { n: 10, detik: 2, sudut: 14, f: (P, k) => { diam(P, k); apply(P, MOODS.senang.f, .55); if (k > .65 && k < .75) P.lid = 0; } },
+  jalan: { n: 10, detik: .8, sudut: 62, f: (P, k, c) => { apply(P, stride(k, c.spec.body.legs, 0)); apply(P, MOODS.senang.f, .5); P.hy -= .35; } },
+  joget: { n: 12, detik: 2 * 60 / 132, sudut: 8, f: (P, k, c) => { apply(P, MOTIONS.jogetkoplo.f(k * 2 * 60 / 132, {})); apply(P, MOODS.girang.f); } },
+  makan: { n: 8, detik: 1.4, sudut: 0, f: (P, k) => { diam(P, k); const u = Math.max(0, Math.sin(k * TAU)); apply(P, { ...hand('R', .3 - .32 * u, -.5 + .58 * u, .6 + .16 * u, { palm: [-.3, .2, -1] }), ...fingers('R', 'kepal'), ...hand('L', .3, -.52, .55) }); apply(P, MOODS.senang.f); P.open = u > .5 ? .6 : .12; P.hx = .1 * (1 - u); } },
+  pedas: { n: 4, detik: .4, sudut: 0, f: (P, k) => { const w = Math.sin(k * TAU); apply(P, { ...hand('R', .5 + w * .1, .1, .5), ...hand('L', .5 - w * .1, .1, .5), ...fingers('R', 'buka'), ...fingers('L', 'buka') }); apply(P, MOODS.kaget.f); P.open = 1; P.round = .5; P.blush = 1; P.hz = w * .06; P.hx = -.12; } },
+  masak: { n: 12, detik: 1.2, sudut: -6, f: (P, k) => { const a = k * TAU; apply(P, { ...hand('R', .82 + Math.cos(a) * .09, -.34 + Math.sin(a) * .04, .42 + Math.sin(a) * .1, { palm: [0, -1, 0] }), ...fingers('R', 'kepal'), ...hand('L', .3, -.55, .4) }); apply(P, MOODS.senang.f); P.hipX = Math.cos(a) * .02; P.hz = Math.cos(a) * .05; P.hy = -.22; P.gx = -.4; P.gy = -.3; } },
+  sambut: { n: 12, detik: 1.1, sudut: 0, f: (P, k) => { const w = Math.sin(k * TAU * 2); diam(P, k); apply(P, { ...hand('R', .62 + w * .1, .28, .3, { palm: [0, 0, 1] }), ...fingers('R', 'buka'), ...hand('L', .3, -.5, .45) }); apply(P, MOODS.girang.f); P.hz = w * .05; } },
+  lari: { n: 10, detik: .55, sudut: 66, f: (P, k, c) => { apply(P, stride(k, c.spec.body.legs, 1)); apply(P, MOODS.jahil.f); P.hy -= .4; } },
+  nyolong: { n: 10, detik: 1, sudut: 24, f: (P, k) => { const h = Math.abs(Math.sin(k * TAU)); apply(P, { ...hand('L', .5, -.1 + h * .3, .7), ...hand('R', .5, .2 - h * .3, .7), ...fingers('L', 'buka'), ...fingers('R', 'buka') }); apply(P, MOODS.jahil.f); P.py = h * .06; P.hz = Math.sin(k * TAU) * .12; } },
+};
+
+// spec -> { gambar, peta }
+window.panggang = (spec, daftar, { lebar, tinggi, skala, kaki, kolom }) => {
+  const c = new Character(spec); stage.scene.add(c.root); stage.focus(0, 0);
+  const jumlah = daftar.reduce((a, g) => a + GERAK[g].n, 0);
+  const out = document.createElement('canvas'); out.width = kolom * lebar; out.height = Math.ceil(jumlah / kolom) * tinggi;
+  const g = out.getContext('2d'); g.imageSmoothingQuality = 'high';
+  r.setSize(lebar * SS, tinggi * SS, false);
+  // skala = piksel per satuan dunia; kaki = jarak telapak dari bawah sel
+  const jarak = tinggi / skala / 2 / Math.tan(6 * Math.PI / 180), cy = (tinggi / 2 - kaki) / skala;
+  cam.aspect = lebar / tinggi; cam.position.set(0, cy + jarak * .07, jarak); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix();
+  const peta = {}; let i = 0, T = 0;
+  for (const nama of daftar) {
+    const m = GERAK[nama]; peta[nama] = { mulai: i, n: m.n, detik: m.detik };
+    c.root.rotation.y = m.sudut * Math.PI / 180;
+    const sub = 2, dt = m.detik / m.n / sub;
+    for (let f = -Math.ceil(m.n / 2); f < m.n; f++) for (let s = 0; s < sub; s++) { // satu putaran pemanasan supaya rambut dan kain ikut mengayun
+      const P = { ...REST }; m.f(P, (((f + s / sub) / m.n) % 1 + 1) % 1, c); T += dt; c.update(P, dt, T);
+      if (f < 0 || s) continue;
+      r.render(stage.scene, cam);
+      g.drawImage(r.domElement, (i % kolom) * lebar, Math.floor(i / kolom) * tinggi, lebar, tinggi); i++;
+    }
+  }
+  peta.tinggi = Math.round(c.tall * skala);
+  c.dispose();
+  return { gambar: out.toDataURL('image/webp', .86), peta };
+};
+window.siap = true;
+</script>

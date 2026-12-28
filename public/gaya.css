@@ -1,0 +1,8 @@
+@font-face { font-family: "Bowlby One"; src: url(font/bowlby-one.woff2) format("woff2"); }
+@font-face { font-family: "Anton"; src: url(font/anton.woff2) format("woff2"); }
+@font-face { font-family: "Zen Kaku Gothic New"; src: url(font/zen-kaku-black.woff2) format("woff2"); }
+@font-face { font-family: "Signika"; font-weight: 700; src: url(font/signika-latin-700-normal.woff2) format("woff2"); }
+html, body { margin: 0; height: 100%; background: #17130f; overflow: hidden; }
+canvas { display: block; position: absolute; inset: 0; margin: auto; max-width: 100vw; max-height: 100vh; width: auto; height: auto; aspect-ratio: 9 / 16; }
+#putus { position: absolute; inset: 40% 5% auto; margin: 0; padding: 1em; text-align: center; background: #ffc533; color: #17130f; font: 700 20px Signika, sans-serif; border-radius: 8px; }
+#putus[hidden] { display: none; }

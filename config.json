@@ -1,0 +1,9 @@
+{
+    "port": 3000,
+  "tikfinity": "ws://127.0.0.1:21213/",
+  "lamaShiftDetik": 180,
+  "jedaKejadianDetik": 45,
+  "pelangganBohongan": true,
+  "tampilkanFotoProfil": true,
+  "kataTerlarang": ["anjing", "bangsat", "kontol", "memek", "ngentot", "judi", "slot", "gacor"]
+}

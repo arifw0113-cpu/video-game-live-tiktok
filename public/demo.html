@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Saehyo Ramen Live</title>
+<meta name="claude:search" content="Demo game Saehyo Ramen Live untuk TikTok LIVE. Penonton memesan ramen, dimsum, teh, soda atau latte Saehyo Ramen lewat komentar, lalu karakternya antre di kedai. Memakai penonton simulasi.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="gaya.css">
+<style>
+#tamu { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(calc(100vw - 20px), calc(56.25vh - 20px)); display: grid; gap: 8px; font: 700 16px Signika, sans-serif; }
+#tamu form, #tamu div { display: flex; gap: 8px; }
+#tamu input { flex: 1; min-width: 0; }
+#tamu input, #tamu button { font: inherit; padding: 10px 12px; border: 0; border-radius: 8px; background: #fbf8ef; color: #17130f; }
+#tamu button { cursor: pointer; } #tamu div button { flex: 1; background: #ffc533; padding: 10px 4px; }
+#tamu :focus-visible { outline: 4px solid #1c36c4; }
+#muat { position: absolute; inset: 45% 0 auto; text-align: center; color: #fff; font: 700 20px Signika, sans-serif; margin: 0; }
+</style>
+</head>
+<body>
+<canvas id="layar" width="1080" height="1920" role="img" aria-label="Game Saehyo Ramen Live"></canvas>
+<p id="muat">Menyiapkan kedai...</p>
+<div id="tamu">
+<form><input value="curry dua pedas" aria-label="Komentar kamu" maxlength="80" autocomplete="off"><button>Komentar</button></form>
+<div><button data-j="like">Like</button><button data-j="follow">Follow</button><button data-j="gift">Gift</button><button data-j="joget">Joget</button></div>
+</div>
+<script type="module">
+import { mulaiLayar } from './layar.js';
+import { Warung } from './engine.js';
+import { buatPenontonPalsu } from './penonton-palsu.js';
+const layar = await mulaiLayar(document.getElementById('layar'));
+document.getElementById('muat').remove();
+const warung = new Warung({ jedaKejadianDetik: 30 }, { saatKabar: layar.kabar });
+const palsu = buatPenontonPalsu((e) => warung.terima(e));
+const aku = (e) => { warung.terima({ id: 'kamu', nama: 'Kamu', ...e }); kirim(); };
+const kirim = () => layar.potret({ ...warung.potret(), foto: true });
+let lalu = performance.now();
+setInterval(() => { const kini = performance.now(), dt = Math.min(1, (kini - lalu) / 1000); lalu = kini; palsu.tick(dt, warung.kejadian?.jenis); warung.tick(dt); kirim(); }, 200);
+const f = document.querySelector('form'), i = f.querySelector('input');
+f.onsubmit = (e) => { e.preventDefault(); if (i.value.trim()) aku({ jenis: 'komentar', teks: i.value }); i.value = ''; };
+const J = { like: { jenis: 'like', jumlah: 8 }, follow: { jenis: 'follow' }, gift: { jenis: 'gift', hadiah: 'Mawar', jumlah: 1, koin: 1 }, joget: { jenis: 'komentar', teks: 'joget' } };
+document.querySelectorAll('[data-j]').forEach((b) => { b.onclick = () => aku(J[b.dataset.j]); });
+</script>
+</body>
+</html>
